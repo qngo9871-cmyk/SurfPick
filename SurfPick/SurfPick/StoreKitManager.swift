@@ -10,6 +10,20 @@ final class StoreKitManager: ObservableObject {
     @Published private(set) var isPro: Bool = false
     @Published private(set) var product: Product?
     @Published private(set) var purchaseError: String?
+    @Published var trialActive = true
+
+    private let firstLaunchKey = "firstLaunchDate"
+    private let trialDuration: TimeInterval = 7 * 24 * 60 * 60
+
+    /// Days left in the 7-day free trial (0 once expired). Once it elapses, the
+    /// full ranked list locks -- there is no permanently free rank any more,
+    /// including the old always-free #3 spot.
+    var trialDaysRemaining: Int {
+        let defaults = UserDefaults.standard
+        guard let firstLaunch = defaults.object(forKey: firstLaunchKey) as? Date else { return 7 }
+        let remaining = trialDuration - Date().timeIntervalSince(firstLaunch)
+        return max(0, Int(ceil(remaining / (24 * 60 * 60))))
+    }
 
     var displayPrice: String { product?.displayPrice ?? "$4.99" }
     // Dev-only test unlock. Hard-wired to false in Release so no customer build can
@@ -28,6 +42,7 @@ final class StoreKitManager: ObservableObject {
                 await self?.handle(verification: result)
             }
         }
+        evaluateTrialStatus()
         if isDevUnlocked {
             isPro = true
         }
@@ -38,6 +53,23 @@ final class StoreKitManager: ObservableObject {
         #else
         Task { await refreshState() }
         #endif
+    }
+
+    /// Reads (or sets, on first-ever launch) the trial start date and updates
+    /// `trialActive`. Existing installs upgrading from a pre-trial build have no
+    /// stored date yet, so this starts their 7-day clock rather than locking them
+    /// out immediately.
+    func evaluateTrialStatus() {
+        let defaults = UserDefaults.standard
+        let now = Date()
+        let firstLaunch: Date
+        if let stored = defaults.object(forKey: firstLaunchKey) as? Date {
+            firstLaunch = stored
+        } else {
+            firstLaunch = now
+            defaults.set(now, forKey: firstLaunchKey)
+        }
+        trialActive = Date().timeIntervalSince(firstLaunch) < trialDuration
     }
 
     deinit {

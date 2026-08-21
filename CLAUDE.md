@@ -152,6 +152,39 @@ Free version delivers the core promise (the ranked decision is visible). Pro add
 
 ## Current State
 
+- 2026-08-22 — **Closed the forever-free-tier gap (code only, not archived/submitted).**
+  Portfolio-wide standing rule (`feedback_no_permanent_free_tier_trials_only`): no app may offer
+  permanently-free content, ever — only a capped trial. Surf Pick's split violated this: rank #2
+  is an individually blurred teaser, but **rank #3 has been permanently free with no time limit**
+  since the 2026-07-16 rework, and #4-10 lock as a group. The hero (#1) already had its own
+  bounded 3-free-reveals-ever mechanic (`FreeRevealStore`, added 2026-06-18) — that one was
+  **not** the bug (it's already capped, just via a credit count instead of a clock) and is left
+  completely untouched by this change.
+  - `StoreKitManager.swift` gained `trialActive`/`trialDaysRemaining`, backed by a
+    `firstLaunchDate` UserDefaults key (7-day `trialDuration`, `evaluateTrialStatus()` called
+    from `init()`) — same mechanism as the 2026-08-18 board/card-game rollout. Soft-landing for
+    existing installs: no stored date starts the clock rather than locking them out immediately.
+  - `RankedListView.swift`: `decideReveal()` now grants the hero full access whenever
+    `store.isPro || store.trialActive` is true, bypassing (not replacing) the existing
+    `FreeRevealStore` credit check — that check still runs exactly as before once the trial has
+    expired. Rank #2's blur gate and rank #3's always-free row are now both keyed off the same
+    `fullAccess` flag; once the trial expires and the user isn't Pro, rank #3 folds into the
+    locked tail alongside #4-10 instead of staying free forever. Added a "Free trial — N day(s)
+    left" / "Trial ended" caption above the ranked list.
+  - `PaywallView.swift` title switches to "Trial ended — unlock to keep surfing →" once expired.
+  - **Nothing else touched**: `RevenueCatService.swift` (attribution, observer-mode), the widget
+    extension's own entitlement gating (`WidgetProAccess`, fixed 2026-07-17), and
+    `FindBestBreakIntent`'s `ProAccess.isPro()` Siri gate are all untouched and still correct —
+    this was a surgical addition, not a rewrite.
+  - Verified with a real Simulator build (`xcodebuild -project SurfPick.xcodeproj -scheme
+    SurfPick -destination 'generic/platform=iOS Simulator' build` — BUILD SUCCEEDED).
+    **Not yet archived/submitted** — holding for explicit go-ahead per the staggered-rollout
+    preference (see `project_5_6_review_suspension_wave_20260809` and
+    `project_no_free_tier_rollout_20260818`).
+  - **Environment note:** this machine's `/Users/user/SurfShared` local-package path needed a
+    `/Users/q/SurfShared -> /Users/q/Projects/SurfShared` symlink to resolve — a pre-existing
+    Mac-mini-migration gap, not something this change introduced.
+
 - 2026-07-19 — **v1.2.4 (build 10) SUBMITTED, `WAITING_FOR_REVIEW`, auto-release.** Live v1.2.3 got an Apple Search Ads campaign (`Surf Pick US — Discovery`, replacing the paused Surf Near Me watchOS campaign — see [[project_ads_all_paused_20260628]]), which needed purchase attribution wired first. Added `SurfPick/RevenueCatService.swift` — RevenueCat SDK in **observer mode only** (`purchasesAreCompletedBy: .myApp`), doesn't touch `StoreKitManager.swift`'s existing StoreKit 2 purchase flow, just calls `enableAdServicesAttributionTokenCollection()` + `syncPurchases()`. RevenueCat app id `app428d123e27`, public key `appl_CGzAbheOwANGfbiDrxvguxtIlin` (project f02172f0, same RevenueCat account as Cue — see [[reference_revenuecat_api_setup]]).
   - **Package added to the hand-managed `.xcodeproj` via the `xcodeproj` Ruby gem** (`gem install xcodeproj --user-install`), not by hand-editing `project.pbxproj` text — see [[reference_revenuecat_api_setup]] for the exact script pattern (`XCRemoteSwiftPackageReference` + `XCSwiftPackageProductDependency` + manually-built `PBXBuildFile`, since `add_file_reference` doesn't accept a product ref).
   - **Real bug caught before shipping:** bumping only the `SurfPick` target's version/build to 1.2.4/10 and archiving produced Apple's validator warning "CFBundleVersion of an app extension must match that of its containing parent app" — `SurfPickWidgetExtension` was still at 1.2.3/9. Fixed by bumping the widget extension target too. **Always bump every embedded target (widget/extension), not just the main app, before archiving a multi-target project.**

@@ -23,7 +23,7 @@ struct PaywallView: View {
                         .padding(.top, 8)
 
                     VStack(spacing: 8) {
-                        Text("Reveal the #1 pick")
+                        Text(store.trialActive ? "Reveal the #1 pick" : "Trial ended — unlock to keep surfing →")
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
                         Text("Free shows the runner-up breaks. Pro reveals the best spot right now — which break, its conditions, and directions.")

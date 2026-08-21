@@ -161,6 +161,20 @@ struct RankedListView: View {
                     .padding(.top, 8)
                 }
 
+                if store.trialActive && !store.isPro {
+                    Text("Free trial — \(store.trialDaysRemaining) day\(store.trialDaysRemaining == 1 ? "" : "s") left")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                } else if !store.isPro && !store.trialActive {
+                    Text("Trial ended")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                }
+
                 if viewModel.rankedBreaks.count > 1 {
                     HStack {
                         Text("Other breaks nearby")
@@ -173,15 +187,21 @@ struct RankedListView: View {
                     .padding(.bottom, 8)
 
                     let breaks = viewModel.rankedBreaks
+                    // Full access while the 7-day trial is running, same as owning Pro.
+                    // Once the trial expires and the user isn't Pro, everything locks --
+                    // including the rank #3 spot that used to be permanently free.
+                    let fullAccess = store.isPro || store.trialActive
                     // Paywall split (2026-07-16, matches Android): rank #2 is an individually
                     // blurred teaser, rank #3 is the one free pick, ranks #4-10 lock as a group.
                     let rank2 = breaks.count > 1 ? breaks[1] : nil
-                    let rank3 = breaks.count > 2 ? breaks[2] : nil
-                    let tailRows = Array(breaks.dropFirst(3))
+                    let rank3 = fullAccess && breaks.count > 2 ? breaks[2] : nil
+                    // rank2 is always rendered above (full or blurred); when the trial has
+                    // expired the old always-free rank3 spot folds into the locked tail too.
+                    let tailRows = fullAccess ? Array(breaks.dropFirst(3)) : Array(breaks.dropFirst(2))
 
                     LazyVStack(spacing: 8) {
                         if let rank2 {
-                            if store.isPro {
+                            if fullAccess {
                                 NavigationLink {
                                     BreakDetailView(break: rank2)
                                 } label: {
@@ -209,7 +229,7 @@ struct RankedListView: View {
                     .padding(.horizontal, 16)
 
                     if !tailRows.isEmpty {
-                        if store.isPro {
+                        if fullAccess {
                             LazyVStack(spacing: 8) {
                                 ForEach(tailRows) { item in
                                     NavigationLink {
@@ -251,11 +271,13 @@ struct RankedListView: View {
     }
 
     /// Decides once per app session whether the #1 hero is shown or blurred.
-    /// Pro always sees it; otherwise the first few opens are free, then it blurs.
+    /// Pro always sees it; the 7-day trial also grants full access (temporary
+    /// upgrade over the old permanently-free rank #3); otherwise the first few
+    /// opens are free via the legacy reveal-credit grace period, then it blurs.
     private func decideReveal(for pick: RankedBreak?) {
         guard !heroRevealDecided else { return }
         heroRevealDecided = true
-        if store.isPro { heroRevealed = true; return }
+        if store.isPro || store.trialActive { heroRevealed = true; return }
         if FreeRevealStore.hasFreeRevealsLeft {
             heroRevealed = true
             FreeRevealStore.consume()
