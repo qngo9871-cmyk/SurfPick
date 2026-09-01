@@ -152,6 +152,10 @@ Free version delivers the core promise (the ranked decision is visible). Pro add
 
 ## Current State
 
+- 2026-09-02 — **Added Sunshine Beach, QLD to the shared spot dataset; installed on-device.** Added to `SurfShared/Sources/SurfShared/Resources/surf_spots.json` (-26.4059, 153.1121, `idealWindBearing: 270`, matching the other east-facing Sunshine Coast beach breaks) right after Noosa Heads. Same entry mirrored into Surf Near Me's own copies (`surfcheck/SurfCheck/surf_spots.json` + `SurfComplication/surf_spots.json` — that watchOS app does **not** consume the SurfShared package, it bundles its own separate JSON, so any future spot addition needs both places touched).
+  - **Debug signing fixed for local device installs:** this Mac has no Xcode account signed in, so `-allowProvisioningUpdates` automatic signing fails with "No Accounts". Created `SurfPick Dev` / `SurfPick Dev Widget` iOS-development provisioning profiles via the App Store Connect API (bound to the "Apple Development: Created via API" cert already in this Mac's keychain + device iQ), switched both targets' Debug config to `CODE_SIGN_STYLE = Manual` with `PROVISIONING_PROFILE_SPECIFIER` pointing at them. Release/archive config untouched.
+  - Built + installed via `xcodebuild ... -destination 'id=<iQ UDID>'` then `xcrun devicectl device install app`. Confirmed on Q's iPhone.
+
 - 2026-08-22 — **Closed the forever-free-tier gap (code only, not archived/submitted).**
   Portfolio-wide standing rule (`feedback_no_permanent_free_tier_trials_only`): no app may offer
   permanently-free content, ever — only a capped trial. Surf Pick's split violated this: rank #2
