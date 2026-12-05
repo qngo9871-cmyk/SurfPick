@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2A1668295A88674DC128726B /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = DB4C97FAF66B0535826F6249 /* RevenueCat */; };
 		CEA40C772F9CE018004CE1EF /* SurfShared in Frameworks */ = {isa = PBXBuildFile; productRef = CEA40C762F9CE018004CE1EF /* SurfShared */; };
 		CEED11872F9ED51700749E56 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEA40C892F9CE3BB004CE1EF /* WidgetKit.framework */; };
 		CEED11882F9ED51700749E56 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEA40C8B2F9CE3BB004CE1EF /* SwiftUI.framework */; };
@@ -117,7 +116,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				CEA40C772F9CE018004CE1EF /* SurfShared in Frameworks */,
-				2A1668295A88674DC128726B /* RevenueCat in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,7 +202,6 @@
 			name = SurfPick;
 			packageProductDependencies = (
 				CEA40C762F9CE018004CE1EF /* SurfShared */,
-				DB4C97FAF66B0535826F6249 /* RevenueCat */,
 			);
 			productName = SurfPick;
 			productReference = CEA40C482F9CDADB004CE1EF /* SurfPick.app */;
@@ -313,7 +310,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				CEA40C722F9CDCDE004CE1EF /* XCLocalSwiftPackageReference "SurfShared" */,
-				ED83CDB74F1A253B6E33523D /* XCRemoteSwiftPackageReference "purchases-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CEA40C492F9CDADB004CE1EF /* Products */;
@@ -804,16 +800,6 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		ED83CDB74F1A253B6E33523D /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/RevenueCat/purchases-ios.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		CEA40C762F9CE018004CE1EF /* SurfShared */ = {
@@ -825,11 +811,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CEA40C722F9CDCDE004CE1EF /* XCLocalSwiftPackageReference "SurfShared" */;
 			productName = SurfShared;
-		};
-		DB4C97FAF66B0535826F6249 /* RevenueCat */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ED83CDB74F1A253B6E33523D /* XCRemoteSwiftPackageReference "purchases-ios" */;
-			productName = RevenueCat;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

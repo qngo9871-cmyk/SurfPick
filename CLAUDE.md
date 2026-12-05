@@ -289,3 +289,6 @@ Free version delivers the core promise (the ranked decision is visible). Pro add
 
 At the end of every session, update the **Current State** section to reflect progress made.
 
+
+## RevenueCat removed (2026-12-06)
+Q doesn't plan to run Apple Search Ads again, so the observer-mode RevenueCat SDK (attribution only) was removed: `RevenueCatService.swift` deleted, `init()` call removed from `SurfPickApp.swift`, purchases-ios package removed from the pbxproj. StoreKitManager purchases unchanged. RevenueCat account deleted the same day. Ships with the next App Store update; then drop RevenueCat-related data types from the App Privacy label if declared.
