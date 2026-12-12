@@ -30,7 +30,8 @@ struct FindBestBreakIntent: AppIntent {
         var ranked: [(NearbySpot, Rating)] = []
         for ns in nearby {
             if let cond = try? await service.fetchConditions(
-                latitude: ns.spot.latitude, longitude: ns.spot.longitude) {
+                latitude: ns.spot.latitude, longitude: ns.spot.longitude,
+                idealWindBearing: ns.spot.idealWindBearing) {
                 let r = ConditionsCalculator.overallRating(
                     conditions: cond, idealWindBearing: ns.spot.idealWindBearing)
                 ranked.append((ns, r))
@@ -40,8 +41,8 @@ struct FindBestBreakIntent: AppIntent {
             throw SurfIntentError.noConditions
         }
 
-        // 4. Best = lowest Rating rawValue (.good = 0)
-        ranked.sort { $0.1 < $1.1 }
+        // 4. Best = rating weighed against distance, same rule as the app
+        ranked.sort { ConditionsCalculator.ranksAbove($0.1, $0.0.distanceKm, $1.1, $1.0.distanceKm) }
         let best = ranked[0]
         let label = ratingWord(best.1)
 

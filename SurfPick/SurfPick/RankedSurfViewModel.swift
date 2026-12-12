@@ -81,13 +81,12 @@ final class RankedSurfViewModel: ObservableObject {
             // Fetch conditions for all spots in parallel
             let ranked = await fetchAllConditions(for: spots)
 
-            // Sort: best rating first, ties broken by distance.
+            // Sort: rating weighed against distance (ConditionsCalculator.ranksAbove).
             // Spots that fail to load (rating == nil) go to the end.
             let sorted = ranked.sorted { a, b in
                 switch (a.rating, b.rating) {
                 case (let r1?, let r2?):
-                    if r1 != r2 { return r1 < r2 }   // .good < .ok < .poor — good wins
-                    return a.nearby.distanceKm < b.nearby.distanceKm
+                    return ConditionsCalculator.ranksAbove(r1, a.nearby.distanceKm, r2, b.nearby.distanceKm)
                 case (.some, .none): return true
                 case (.none, .some): return false
                 case (.none, .none):
@@ -116,9 +115,8 @@ final class RankedSurfViewModel: ObservableObject {
                 group.addTask { [forecastService] in
                     do {
                         let cond = try await forecastService.fetchConditions(
-                            latitude: nearby.spot.latitude,
-                            longitude: nearby.spot.longitude
-                        )
+                latitude: nearby.spot.latitude, longitude: nearby.spot.longitude,
+                idealWindBearing: nearby.spot.idealWindBearing)
                         let rating = ConditionsCalculator.overallRating(
                             conditions: cond,
                             idealWindBearing: nearby.spot.idealWindBearing

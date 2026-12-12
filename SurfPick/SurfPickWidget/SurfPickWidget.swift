@@ -111,9 +111,8 @@ struct SurfPickProvider: TimelineProvider {
                     group.addTask {
                         do {
                             let cond = try await forecastService.fetchConditions(
-                                latitude: spot.spot.latitude,
-                                longitude: spot.spot.longitude
-                            )
+                latitude: spot.spot.latitude, longitude: spot.spot.longitude,
+                idealWindBearing: spot.spot.idealWindBearing)
                             let rating = ConditionsCalculator.overallRating(
                                 conditions: cond,
                                 idealWindBearing: spot.spot.idealWindBearing
@@ -133,8 +132,7 @@ struct SurfPickProvider: TimelineProvider {
 
             // Sort: best rating first, ties broken by distance
             let sorted = scored.sorted { a, b in
-                if a.2 != b.2 { return a.2 < b.2 }
-                return a.0.distanceKm < b.0.distanceKm
+                ConditionsCalculator.ranksAbove(a.2, a.0.distanceKm, b.2, b.0.distanceKm)
             }
 
             if let top = sorted.first {
